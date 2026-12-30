@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RG Motopeças — Oficina Mecânica, Peças e Sistema de Gestão | Osasco - SP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Chakra Petch', 'sans-serif'],
+          },
+          colors: {
+            rg: {
+              green: '#009245',
+              greenDark: '#006837',
+              greenLight: '#10b981',
+              yellow: '#f59e0b',
+              dark: '#0b0f19',
+              card: '#111827',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #f3f4f6;
+    }
+    .rg-gradient {
+      background: linear-gradient(135deg, #009245 0%, #059669 50%, #047857 100%);
+    }
+    .hero-pattern {
+      background-color: #0b0f19;
+      background-image: radial-gradient(rgba(0, 146, 69, 0.16) 1px, transparent 1px),
+                        radial-gradient(rgba(245, 158, 11, 0.08) 1px, #0b0f19 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 20px;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-rg-green selection:text-white">
+
+  <!-- BARRA FLUTUANTE DE DEMONSTRAÇÃO (FLIMAS SOFTWARE) -->
+  <div class="no-print sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-emerald-500/30 px-3 py-2.5 shadow-xl">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          DEMO FLIMAS — OSASCO
+        </span>
+        <span class="text-xs text-slate-400 hidden sm:inline">Alterne entre o Site do Cliente e o Sistema Interno da RG Motopeças:</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button id="btn-view-site" onclick="switchMainView('site')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-rg-green text-white shadow">
+          <span>🌐</span> Site do Cliente
+        </button>
+        <button id="btn-view-admin" onclick="switchMainView('admin')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <span>🔧</span> Painel da Oficina (Sistema)
+          <span id="badge-pending-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-slate-950 font-extrabold">4</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- VISÃO 1: SITE INSTITUCIONAL + AGENDAMENTO E RASTREIO DE OS (CLIENTE) -->
+  <!-- =================================================================== -->
+  <div id="view-site" class="no-print">
+    <!-- Header da Oficina -->
+    <header class="bg-slate-900/80 border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <!-- Logo inspirada na placa da RG Motopeças -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-12 h-12 rounded-xl rg-gradient flex items-center justify-center shadow-lg shadow-emerald-900/40 border border-emerald-400/30">
+            <span class="font-display font-bold text-xl tracking-tighter text-white italic">R⚙️G</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-2xl tracking-wide text-white italic">RG <span class="text-emerald-400">Motopeças</span></span>
+            </div>
+            <p class="text-xs text-slate-400">Peças, Acessórios e Serviços em Geral • Jaguaribe, Osasco</p>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+          <a href="#servicos" class="hover:text-emerald-400 transition">Serviços</a>
+          <a href="#sobre" class="hover:text-emerald-400 transition">Sobre</a>
+          <a href="#pecas" class="hover:text-emerald-400 transition">Peças em Estoque</a>
+          <a href="#consulta-os" class="hover:text-emerald-400 transition">Consultar Minha Moto</a>
+          <a href="#agendar" class="hover:text-emerald-400 transition">Agendar Horário</a>
+          <a href="#localizacao" class="hover:text-emerald-400 transition">Localização</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <a href="https://wa.me/5511954766179?text=Ol%C3%A1%20RG%20Motope%C3%A7as!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank"
+             class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-900/40 transition">
+            <span>📲</span> (11) 95476-6179
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-pattern relative overflow-hidden border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-full px-3.5 py-1.5 text-xs font-semibold">
+            <span class="text-amber-400">★★★★★ 5.0 no Google</span>
+            <span class="text-slate-600">•</span>
+            <span class="text-emerald-400">Oficina Referência na Av. Flora, Osasco</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+            MECÂNICA DE <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">PRECISÃO</span> E PEÇAS DE CONFIANÇA PARA SUA MOTO.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            Da troca de óleo e kit relação ao diagnóstico técnico com ferramentas de precisão. Agende sua revisão online, receba seu orçamento detalhado direto no WhatsApp e acompanhe o status da sua moto em tempo real.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#agendar" class="px-6 py-3.5 rounded-xl rg-gradient hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-xl shadow-emerald-950/60 flex items-center gap-2 transition">
+              <span>📅</span> Agendar Revisão / Serviço
+            </a>
+            <a href="#consulta-os" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm sm:text-base border border-slate-700 flex items-center gap-2 transition">
+              <span>🔍</span> Rastrear Minha Moto (OS)
+            </a>
+          </div>
+
+          <!-- Diferenciais Rápidos -->
+          <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80">
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <p class="text-emerald-400 font-display font-bold text-xl sm:text-2xl">100%</p>
+              <p class="text-xs text-slate-400">Avaliações 5 Estrelas no Google</p>
+            </div>
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <p class="text-amber-400 font-display font-bold text-xl sm:text-2xl">WhatsApp</p>
+              <p class="text-xs text-slate-400">Orçamento transparente antes do serviço</p>
+            </div>
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <p class="text-emerald-400 font-display font-bold text-xl sm:text-2xl">Peças + MO</p>
+              <p class="text-xs text-slate-400">Pronta entrega para Honda, Yamaha e +</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Lateral: Status ao vivo & Destaque Técnico -->
+        <div class="lg:col-span-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Atendimento RG Motopeças</span>
+              </div>
+              <span class="text-xs text-slate-400">Av. Flora, 1825 - Jaguaribe</span>
+            </div>
+
+            <!-- Destaque diagnóstico -->
+            <div class="space-y-4">
+              <div class="bg-slate-950/90 border border-emerald-500/20 rounded-xl p-4">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">
+                    🎯
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-white text-sm">Diagnóstico com Precisão Milimétrica</h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                      Utilizamos relógio comparador e ferramental técnico para medir empeno de disco de freio, alinhamento de roda, folga de válvulas e parte elétrica sem "achismos".
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rastreador Rápido de Moto na Bancada -->
+              <div id="consulta-os" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
+                  🔍 Sua moto está na oficina? Consulte a Placa ou OS:
+                </label>
+                <div class="flex gap-2">
+                  <input id="input-track-os" type="text" placeholder="Ex: BRA2E19 ou OS-101"
+                         class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 uppercase" />
+                  <button onclick="trackOrderFromSite()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition">
+                    Consultar
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">
+                  💡 <em>Para testar na demonstração, digite <button onclick="fillDemoTrack('BRA2E19')" class="text-emerald-400 underline font-semibold">BRA2E19</button> ou <button onclick="fillDemoTrack('OS-102')" class="text-emerald-400 underline font-semibold">OS-102</button></em>
+                </p>
+                <div id="track-os-result" class="mt-3 hidden"></div>
+              </div>
+
+              <!-- Info de Horário e Contato -->
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                  <p class="text-slate-400">Horário de Funcionamento</p>
+                  <p class="font-bold text-white mt-0.5">Seg a Sex: 08h às 18h</p>
+                  <p class="text-slate-400">Sábado: 08h às 14h</p>
+                </div>
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                  <p class="text-slate-400">Redes & WhatsApp</p>
+                  <p class="font-bold text-emerald-400 mt-0.5">(11) 95476-6179</p>
+                  <p class="text-slate-400">@rg_motopecas</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção de Serviços Especializados -->
+    <section id="servicos" class="py-14 max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Oficina Completa em Osasco</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">NOSSOS SERVIÇOS E ESPECIALIDADES</h2>
+        </div>
+        <p class="text-sm text-slate-400 max-w-md">
+          Atendemos motos de baixa, média e alta cilindrada e motos de trabalho/entrega com agilidade para você não ficar parado.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4">🛠️</div>
+            <h3 class="font-bold text-lg text-white">Revisão Geral Preventiva</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Lubrificação de cabos e rolamentos, regulagem de válvulas, limpeza de injeção/carburador, aperto geral e check-up de 25 itens.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-emerald-400 font-semibold">A partir de R$ 150,00</span>
+            <button onclick="selectServiceToBook('Revisão Geral Preventiva')" class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">Agendar →</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4">🛑</div>
+            <h3 class="font-bold text-lg text-white">Freios e Medição com Relógio Comparador</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Troca de pastilhas, lonas, fluido DOT4, sangria e aferição técnica de empeno de disco e roda com relógio comparador.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-emerald-400 font-semibold">Diagnóstico Preciso</span>
+            <button onclick="selectServiceToBook('Freios e Medição de Disco')" class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">Agendar →</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4">⛓️</div>
+            <h3 class="font-bold text-lg text-white">Troca de Kit Relação, Óleo e Filtros</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Trabalhamos com Mobil, Motul, Yamalube e kits de transmissão com e sem retentor para máxima durabilidade no dia a dia.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-emerald-400 font-semibold">Troca Rápida na Hora</span>
+            <button onclick="selectServiceToBook('Troca de Óleo / Kit Relação')" class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">Agendar →</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4">⚙️</div>
+            <h3 class="font-bold text-lg text-white">Motor, Embreagem e Cabeçote</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Retífica, troca de kit cilindro/pistão, discos de embreagem, corrente de comando e eliminação de vazamentos.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-emerald-400 font-semibold">Garantia de Serviço</span>
+            <button onclick="selectServiceToBook('Motor e Embreagem')" class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">Agendar →</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4">⚡</div>
+            <h3 class="font-bold text-lg text-white">Elétrica, Injeção e Baterias</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Teste de estator, retificador, motor de partida, troca de bateria, iluminação LED e diagnóstico de falhas na injeção.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-emerald-400 font-semibold">Teste na Hora</span>
+            <button onclick="selectServiceToBook('Elétrica / Injeção / Bateria')" class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">Agendar →</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4">🛞</div>
+            <h3 class="font-bold text-lg text-white">Suspensão, Caixa de Direção e Pneus</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Troca de retentores e fluido de bengala, caixa de direção cônica, buchas da balança e substituição de pneus e câmaras.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-emerald-400 font-semibold">Conforto e Segurança</span>
+            <button onclick="selectServiceToBook('Suspensão e Direção')" class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">Agendar →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre a oficina -->
+    <section id="sobre" class="py-14 max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid lg:grid-cols-2 gap-10 items-start">
+        <div class="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Sobre a RG</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">OFICINA DE BAIRRO COM ATENDIMENTO DE CONFIANÇA</h2>
+          <p>A <strong class="text-white">RG Motopeças</strong> é loja de peças e oficina especializada em motos, comandada pelo <strong class="text-white">Régis</strong> junto da esposa e equipe.</p>
+          <p>A gente explica o problema, mostra a solução e faz só o necessário. Nada de empurrar serviço que você não precisa.</p>
+          <p class="text-xs text-slate-400">Entrada acessível para cadeirantes • Banheiro para clientes • Crédito, débito e aproximação (NFC)</p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4 text-sm text-slate-400">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-bold text-white mb-1">Honestidade</h3>Diagnóstico transparente, sem surpresas na conta.</div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-bold text-white mb-1">Preço justo</h3>Mão de obra qualificada que cabe no bolso.</div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-bold text-white mb-1">Atendimento</h3>Todo cliente tratado com respeito, do começo ao fim.</div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-bold text-white mb-1">Qualidade</h3>Serviço bem-feito, organizado e competente.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vitrine de Motopeças (Sincronizada com o Estoque do Sistema!) -->
+    <section id="pecas" class="py-12 bg-slate-900/50 border-y border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Pronta Entrega no Balcão</span>
+            <h2 class="font-display text-3xl font-bold text-white mt-1">PEÇAS E ACESSÓRIOS EM DESTAQUE</h2>
+          </div>
+          <p class="text-xs text-slate-400">Estoque atualizado diretamente pelo sistema da RG Motopeças</p>
+        </div>
+
+        <div id="site-parts-showcase" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Renderizado via JS com base no estoque -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulário de Agendamento Online + Avaliações 5 Estrelas -->
+    <section id="agendar" class="py-14 max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid lg:grid-cols-12 gap-10">
+        <!-- Formulário -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Sem Fila de Espera</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">AGENDE SEU HORÁRIO OU PEÇA UM ORÇAMENTO</h2>
+          <p class="text-sm text-slate-400 mt-1 mb-6">
+            Preencha abaixo. Seu pedido cai direto no painel da oficina e já abre o WhatsApp da RG Motopeças para confirmação imediata!
+          </p>
+
+          <form id="form-site-booking" onsubmit="submitSiteBooking(event)" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Seu Nome *</label>
+                <input id="book-name" type="text" required placeholder="Ex: Carlos Eduardo"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Seu WhatsApp *</label>
+                <input id="book-phone" type="tel" required placeholder="(11) 99999-9999"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Modelo da Moto *</label>
+                <input id="book-bike" type="text" required placeholder="Ex: Honda CG 160 Titan / Fazer 250 / PCX"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Placa (Opcional)</label>
+                <input id="book-plate" type="text" placeholder="ABC1D23"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Serviço ou Peça Desejada *</label>
+                <select id="book-service" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <option value="Revisão Geral Preventiva">Revisão Geral Preventiva</option>
+                  <option value="Troca de Óleo / Kit Relação">Troca de Óleo / Kit Relação</option>
+                  <option value="Freios e Medição de Disco">Freios e Medição de Disco</option>
+                  <option value="Motor e Embreagem">Motor e Embreagem</option>
+                  <option value="Elétrica / Injeção / Bateria">Elétrica / Injeção / Bateria</option>
+                  <option value="Suspensão e Direção">Suspensão e Direção</option>
+                  <option value="Compra de Peça / Acessório">Compra de Peça / Acessório no Balcão</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Dia / Período de Preferência *</label>
+                <input id="book-date" type="text" required placeholder="Ex: Amanhã às 09:00"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Observações / Sintoma da Moto</label>
+              <textarea id="book-notes" rows="2" placeholder="Ex: Freio dianteiro fazendo barulho ou precisando trocar relação..."
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl rg-gradient hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+              <span>📲</span> Confirmar Agendamento e Enviar no WhatsApp
+            </button>
+          </form>
+        </div>
+
+        <!-- Avaliações e Localização -->
+        <div id="localizacao" class="lg:col-span-5 space-y-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-white text-lg">Avaliações no Google Maps</h3>
+                <p class="text-xs text-slate-400">Nota máxima 5,0 de 5 estrelas em Osasco</p>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-sm">
+                5.0 ★★★★★
+              </div>
+            </div>
+
+            <div class="space-y-3 text-xs max-h-96 overflow-y-auto pr-1">
+              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-white">Antonio Martins · Local Guide</span>
+                  <span class="text-amber-400">★★★★★</span>
+                </div>
+                <p class="text-slate-300">"Minha moto ficou ótima, Lander X troca de embreagem. Os caras são feras!"</p>
+              </div>
+              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-white">Adriano Nascimento</span>
+                  <span class="text-amber-400">★★★★★</span>
+                </div>
+                <p class="text-slate-300">"O problema era simples: troca das velas. O Régis foi transparente, explicou tudo e fez só o necessário, sem empurrar serviços. Honestidade e preço justo."</p>
+              </div>
+              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-white">Gilvania Henriques</span>
+                  <span class="text-amber-400">★★★★★</span>
+                </div>
+                <p class="text-slate-300">"A melhor oficina de Osasco. Régis é experiente e qualificado. Preço justo, honesto e confiável. Recomendo demais!"</p>
+              </div>
+              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-white">Fabiano Arruda</span>
+                  <span class="text-amber-400">★★★★★</span>
+                </div>
+                <p class="text-slate-300">"Fui atendido na hora, mecânico disponível resolveu meu problema prontamente e ainda identificou outro no farol. Muito satisfeito."</p>
+              </div>
+              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-white">Diego Romio</span>
+                  <span class="text-amber-400">★★★★★</span>
+                </div>
+                <p class="text-slate-300">"Melhor oficina e motopeças da região. Local agradável, preços justos e transparência no serviço. Recomendo sem medo."</p>
+              </div>
+              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-white">Leonardo Estrela</span>
+                  <span class="text-amber-400">★★★★★</span>
+                </div>
+                <p class="text-slate-300">"Resolveu todos os problemas da minha moto. Serviço impecável, super organizado e atencioso. Recomendo."</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card de Endereço -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-white text-lg flex items-center gap-2">
+              <span>📍</span> Onde Estamos em Osasco
+            </h3>
+            <p class="text-sm text-slate-300 font-medium">
+              Av. Flora, 1825 - Jaguaribe, Osasco - SP, 06053-040
+            </p>
+            <table class="w-full text-sm text-slate-300">
+              <tr><td class="py-1">Segunda a sexta</td><td class="text-right font-semibold text-white">08:00 – 18:00</td></tr>
+              <tr><td class="py-1">Sábado</td><td class="text-right font-semibold text-white">08:00 – 13:00</td></tr>
+              <tr><td class="py-1">Domingo</td><td class="text-right text-red-400">Fechado</td></tr>
+            </table>
+            <iframe title="Mapa da RG Motopeças" class="w-full h-56 rounded-xl border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=Av.+Flora,+1825+-+Jaguaribe,+Osasco+-+SP,+06053-040&output=embed"></iframe>
+            <a href="https://instagram.com/rg.motopecas" target="_blank" rel="noopener" class="block text-sm text-emerald-400 hover:underline">Instagram: @rg.motopecas</a>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://maps.app.goo.gl/rgXStDsePcDqQp5V7" target="_blank"
+                 class="flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                🗺️ Abrir Rota no Google Maps
+              </a>
+              <a href="https://wa.me/5511954766179" target="_blank"
+                 class="flex-1 text-center py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition">
+                💬 Chamar no WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-800 bg-slate-950 py-8 text-center text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p>© 2026 <strong class="text-slate-300">RG Motopeças</strong> — Av. Flora, 1825 - Jaguaribe, Osasco - SP • Tel: (11) 95476-6179</p>
+        <p>Sistema desenvolvido sob medida por <strong class="text-emerald-400">FLIMAS Desenvolvimento de Software (Osasco)</strong></p>
+      </div>
+      <p class="max-w-4xl mx-auto px-4 mt-6 text-slate-400">Site demonstrativo: não é o site oficial da RG Motopeças. Contato e localização são públicos (Google Maps); marca e avaliações pertencem aos seus donos. Pedidos, estoque e valores do painel são exemplos.</p>
+    </footer>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- VISÃO 2: SISTEMA INTERNO DA OFICINA (PAINEL ADMIN RG MOTOPEÇAS)     -->
+  <!-- =================================================================== -->
+  <div id="view-admin" class="hidden no-print min-h-screen bg-slate-950">
+    <!-- Topbar do Sistema -->
+    <div class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl rg-gradient flex items-center justify-center font-display font-bold text-white italic">
+            R⚙️G
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-xl text-white">SISTEMA DE GESTÃO — RG MOTOPEÇAS</h1>
+            <p class="text-xs text-slate-400">Orçamentos p/ WhatsApp • Ordens de Serviço • Controle de Estoque</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchAdminTab('orcamento')" id="tab-btn-orcamento" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white transition flex items-center gap-1.5">
+            <span>📲</span> Gerador de Orçamento WhatsApp
+          </button>
+          <button onclick="switchAdminTab('os')" id="tab-btn-os" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <span>🏍️</span> Motos na Oficina / Agenda
+          </button>
+          <button onclick="switchAdminTab('estoque')" id="tab-btn-estoque" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <span>📦</span> Estoque de Peças
+          </button>
+          <button onclick="resetDemoData()" title="Restaurar dados iniciais da demonstração" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 hover:bg-slate-800 text-slate-400 hover:text-amber-400 border border-slate-700 transition">
+            🔄 Resetar Demo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Cards de Resumo (KPIs) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Motos na Oficina / Agenda</p>
+          <p id="kpi-active-os" class="text-2xl font-display font-bold text-white mt-1">4 motos</p>
+          <p class="text-[11px] text-emerald-400 mt-1">● Sincronizado com o site</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Total em Orçamentos / OS</p>
+          <p id="kpi-revenue" class="text-2xl font-display font-bold text-emerald-400 mt-1">R$ 1.840,00</p>
+          <p class="text-[11px] text-slate-400 mt-1">Mês atual</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Itens Cadastrados no Estoque</p>
+          <p id="kpi-stock-total" class="text-2xl font-display font-bold text-white mt-1">8 peças</p>
+          <p class="text-[11px] text-slate-400 mt-1">Baixa rápida no balcão</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Alerta de Reposição</p>
+          <p id="kpi-stock-low" class="text-2xl font-display font-bold text-amber-400 mt-1">2 itens</p>
+          <p class="text-[11px] text-amber-400/80 mt-1">Abaixo do estoque mínimo</p>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- ABA 1: GERADOR DE ORÇAMENTOS BONITOS E RÁPIDOS PARA WHATSAPP    -->
+      <!-- =============================================================== -->
+      <div id="admin-tab-orcamento" class="grid lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Montagem do Orçamento -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase text-emerald-400">Prático e Rápido</span>
+              <h2 class="font-display text-xl font-bold text-white">MONTAR ORÇAMENTO DA MOTO</h2>
+            </div>
+            <button onclick="loadSampleQuote()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold px-3 py-1.5 rounded-lg border border-slate-700 transition">
+              ⚡ Preencher Exemplo Rápido
+            </button>
+          </div>
+
+          <!-- Dados do Cliente e da Moto -->
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nome do Cliente</label>
+              <input id="q-client" type="text" value="Rodrigo Silva" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">WhatsApp do Cliente (com DDD)</label>
+              <input id="q-phone" type="text" value="11954766179" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Moto / Modelo</label>
+              <input id="q-bike" type="text" value="Honda CG 160 Titan" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Placa</label>
+              <input id="q-plate" type="text" value="BRA2E19" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">KM Atual</label>
+              <input id="q-km" type="text" value="34.200 km" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+
+          <!-- Adicionar Peça do Estoque ou Mão de Obra -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <label class="block text-xs font-bold uppercase text-emerald-400">
+              ➕ Adicionar Peça do Estoque ou Serviço Rápido
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <select id="q-stock-select" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white">
+                <!-- Preenchido via JS com peças do estoque e mãos de obra -->
+              </select>
+              <button type="button" onclick="addSelectedStockToQuote()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition">
+                + Incluir no Orçamento
+              </button>
+            </div>
+
+            <!-- Adicionar Item Avulso -->
+            <div class="pt-2 border-t border-slate-800/80 grid grid-cols-12 gap-2 items-center">
+              <input id="q-custom-name" type="text" placeholder="Ou digite um serviço/peça avulsa..."
+                     class="col-span-6 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <input id="q-custom-qty" type="number" value="1" min="1"
+                     class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center" />
+              <input id="q-custom-price" type="number" step="0.01" placeholder="R$ Valor"
+                     class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" />
+              <button type="button" onclick="addCustomItemToQuote()" class="col-span-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg border border-slate-700">
+                Add
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista de Itens do Orçamento Atual -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-300 uppercase">Itens do Orçamento</span>
+              <button onclick="clearQuoteItems()" class="text-xs text-rose-400 hover:underline">Limpar itens</button>
+            </div>
+            <div id="q-items-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+
+          <!-- Desconto, Pagamento e Diagnóstico Técnico -->
+          <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Desconto à vista (R$)</label>
+              <input id="q-discount" type="number" value="15" min="0" step="1" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Forma de Pagamento</label>
+              <select id="q-payment" onchange="updateQuotePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="PIX, Dinheiro ou Cartão em até 3x s/ juros">PIX, Dinheiro ou até 3x s/ juros</option>
+                <option value="PIX com desconto ou Cartão em até 6x">PIX c/ desconto ou até 6x</option>
+                <option value="À vista no PIX ou Débito">À vista no PIX ou Débito</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Prazo de Entrega</label>
+              <input id="q-deadline" type="text" value="Hoje até às 17:30" oninput="updateQuotePreview()"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Diagnóstico Técnico / Observações (Aparece no Orçamento)</label>
+            <textarea id="q-notes" rows="2" oninput="updateQuotePreview()"
+                      class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">Conferido empeno do disco dianteiro no relógio comparador (fora de medida). Recomendada substituição do disco + pastilhas novas e troca de óleo.</textarea>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Preview do WhatsApp + Cupom Imprimível -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h3 class="font-bold text-white text-sm">Preview da Mensagem no WhatsApp</h3>
+              </div>
+              <span class="text-[11px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded font-semibold">Pronto p/ envio</span>
+            </div>
+
+            <!-- Caixa imitando balão de WhatsApp -->
+            <div class="bg-[#0b141a] border border-emerald-900/50 rounded-xl p-4 font-sans text-xs text-slate-200 whitespace-pre-wrap leading-relaxed max-h-[380px] overflow-y-auto" id="whatsapp-preview-box">
+            </div>
+
+            <!-- Botões de Ação do Orçamento -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+              <button onclick="sendQuoteViaWhatsApp()" class="sm:col-span-2 py-3 px-4 rounded-xl rg-gradient hover:opacity-95 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                <span>📲</span> Enviar Orçamento no WhatsApp do Cliente
+              </button>
+              <button onclick="copyQuoteText()" id="btn-copy-quote" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                <span>📋</span> Copiar Mensagem
+              </button>
+              <button onclick="printQuotePdf()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                <span>🖨️</span> Imprimir / Gerar PDF
+              </button>
+            </div>
+
+            <button onclick="saveQuoteAsOrder()" class="w-full mt-2.5 py-2.5 px-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-300 font-semibold text-xs border border-emerald-700/50 transition">
+              💾 Salvar como Ordem de Serviço (OS) na Oficina
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- ABA 2: ORDENS DE SERVIÇO (OS) E AGENDAMENTOS                    -->
+      <!-- =============================================================== -->
+      <div id="admin-tab-os" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-emerald-400">Controle de Pátio e Bancada</span>
+              <h2 class="font-display text-xl font-bold text-white">ORDENS DE SERVIÇO E AGENDAMENTOS</h2>
+            </div>
+            <button onclick="switchAdminTab('orcamento')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              + Nova Ordem de Serviço / Orçamento
+            </button>
+          </div>
+
+          <div id="admin-os-list" class="grid md:grid-cols-2 gap-4">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- ABA 3: CONTROLE DE ESTOQUE DE MOTOPEÇAS                         -->
+      <!-- =============================================================== -->
+      <div id="admin-tab-estoque" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-400">Gestão de Peças e Balcão</span>
+              <h2 class="font-display text-xl font-bold text-white">ESTOQUE DA RG MOTOPEÇAS</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="stock-search" type="text" oninput="renderStockTable()" placeholder="Buscar peça ou moto..."
+                     class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Formulário rápido para cadastrar nova peça -->
+          <form onsubmit="addNewStockItem(event)" class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-6 grid sm:grid-cols-6 gap-2.5 items-end">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-slate-400 mb-1">Nome da Peça / Produto *</label>
+              <input id="new-part-name" type="text" required placeholder="Ex: Cabo de Acelerador CG 160"
+                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Categoria / Aplicação</label>
+              <input id="new-part-cat" type="text" required placeholder="Ex: Honda / Geral"
+                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Qtd Atual *</label>
+              <input id="new-part-qty" type="number" required value="5" min="0"
+                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Preço Venda (R$) *</label>
+              <input id="new-part-price" type="number" step="0.01" required placeholder="45.00"
+                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <button type="submit" class="w-full py-1.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition">
+                + Cadastrar Peça
+              </button>
+            </div>
+          </form>
+
+          <!-- Tabela de Estoque -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+                  <th class="py-3 px-3">Peça / Produto</th>
+                  <th class="py-3 px-3">Aplicação</th>
+                  <th class="py-3 px-3 text-center">Quantidade</th>
+                  <th class="py-3 px-3 text-right">Preço Unit.</th>
+                  <th class="py-3 px-3 text-center">Status</th>
+                  <th class="py-3 px-3 text-right">Ajuste Rápido</th>
+                </tr>
+              </thead>
+              <tbody id="stock-table-body" class="divide-y divide-slate-800/70">
+                <!-- Renderizado via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- ÁREA DE IMPRESSÃO / PDF DO ORÇAMENTO (VISÍVEL APENAS AO IMPRIMIR)   -->
+  <!-- =================================================================== -->
+  <div id="print-area" class="hidden">
+    <div style="border-bottom: 2px solid #009245; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 0; color: #006837;">RG MOTOPEÇAS</h1>
+        <p style="margin: 2px 0; font-size: 12px; color: #333;">Peças, Acessórios e Serviços Mecânicos em Geral</p>
+        <p style="margin: 2px 0; font-size: 12px; color: #333;">Av. Flora, 1825 - Jaguaribe, Osasco - SP | WhatsApp: (11) 95476-6179</p>
+      </div>
+      <div style="text-align: right; font-size: 12px;">
+        <strong>ORÇAMENTO / ORDEM DE SERVIÇO</strong>
+        <div id="print-date"></div>
+      </div>
+    </div>
+    <div id="print-body" style="font-size: 13px; line-height: 1.5;"></div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 border border-emerald-400/40">
+    <span>✅</span>
+    <span id="toast-msg">Ação realizada com sucesso!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DADOS INICIAIS REALISTAS DA RG MOTOPEÇAS (OSASCO)
+    // =========================================================================
+    const DEFAULT_STOCK = [
+      { id: 'P1', name: 'Disco de Freio Dianteiro Scud', category: 'Honda CG 150 / 160', qty: 4, minQty: 2, price: 115.00 },
+      { id: 'P2', name: 'Pastilha de Freio Dianteira Cobreq', category: 'CG 160 / Bros / Fazer', qty: 12, minQty: 4, price: 38.00 },
+      { id: 'P3', name: 'Óleo Mobil Super Moto 10W-30 Semissintético (1L)', category: 'Linha Honda', qty: 18, minQty: 6, price: 42.00 },
+      { id: 'P4', name: 'Kit Relação Aço 1045 (Coroa, Corrente e Pinhão)', category: 'CG 160 Titan / Fan', qty: 2, minQty: 3, price: 165.00 },
+      { id: 'P5', name: 'Bateria Moura Moto 5Ah Selada', category: 'CG 160 / Biz / Bros / Factor', qty: 1, minQty: 2, price: 195.00 },
+      { id: 'P6', name: 'Pneu Traseiro Levorin Matrix 90/90-18', category: 'CG / Factor / YBR', qty: 5, minQty: 2, price: 249.00 },
+      { id: 'P7', name: 'Vela de Ignição NGK Original', category: 'Motos 125 / 150 / 160', qty: 10, minQty: 4, price: 35.00 },
+      { id: 'P8', name: 'Fluido de Freio DOT 4 Vargas (500ml)', category: 'Universal', qty: 6, minQty: 2, price: 28.00 }
+    ];
+
+    const DEFAULT_SERVICES = [
+      { name: 'Mão de Obra — Aferição com Relógio Comparador + Troca Disco/Pastilha', price: 65.00 },
+      { name: 'Mão de Obra — Revisão Geral Completa', price: 150.00 },
+      { name: 'Mão de Obra — Troca de Kit Relação + Ajuste', price: 45.00 },
+      { name: 'Mão de Obra — Limpeza de Bico e Corpo de Injeção (TBI)', price: 80.00 },
+      { name: 'Mão de Obra — Troca de Retentor de Bengala (Par)', price: 95.00 }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: 'OS-101',
+        client: 'Rodrigo Silva',
+        phone: '11954766179',
+        bike: 'Honda CG 160 Titan',
+        plate: 'BRA2E19',
+        service: 'Freio Dianteiro (Medição no Relógio Comparador + Disco + Pastilha + Óleo)',
+        total: 245.00,
+        status: 'Pronta para Retirada',
+        updatedAt: 'Hoje, 14:20'
+      },
+      {
+        id: 'OS-102',
+        client: 'Marcos Vinícius',
+        phone: '11988887777',
+        bike: 'Yamaha Fazer 250',
+        plate: 'FZR2A50',
+        service: 'Revisão Geral Preventiva + Troca de Kit Relação',
+        total: 420.00,
+        status: 'Em Manutenção na Bancada',
+        updatedAt: 'Hoje, 11:15'
+      },
+      {
+        id: 'OS-103',
+        client: 'Lucas Entregas',
+        phone: '11977776666',
+        bike: 'Honda Bros 160',
+        plate: 'OSX9B11',
+        service: 'Troca de Pneu Traseiro + Lona de Freio',
+        total: 295.00,
+        status: 'Aguardando Aprovação',
+        updatedAt: 'Hoje, 10:00'
+      },
+      {
+        id: 'OS-104',
+        client: 'Fernanda Oliveira',
+        phone: '11966665555',
+        bike: 'Honda PCX 150',
+        plate: 'PCX4C88',
+        service: 'Revisão de CVT + Troca de Óleo e Bateria',
+        total: 380.00,
+        status: 'Agendado pelo Site',
+        updatedAt: 'Amanhã, 09:00'
+      }
+    ];
+
+    let stock = JSON.parse(localStorage.getItem('rg_stock')) || DEFAULT_STOCK;
+    let orders = JSON.parse(localStorage.getItem('rg_orders')) || DEFAULT_ORDERS;
+
+    let currentQuoteItems = [
+      { name: 'Disco de Freio Dianteiro Scud', qty: 1, price: 115.00 },
+      { name: 'Pastilha de Freio Dianteira Cobreq', qty: 1, price: 38.00 },
+      { name: 'Óleo Mobil Super Moto 10W-30 Semissintético (1L)', qty: 1, price: 42.00 },
+      { name: 'Mão de Obra — Aferição com Relógio Comparador + Troca Disco/Pastilha', qty: 1, price: 65.00 }
+    ];
+
+    function saveState() {
+      localStorage.setItem('rg_stock', JSON.stringify(stock));
+      localStorage.setItem('rg_orders', JSON.stringify(orders));
+      updateKPIs();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE SITE DO CLIENTE E PAINEL DA OFICINA
+    // =========================================================================
+    function switchMainView(view) {
+      const siteEl = document.getElementById('view-site');
+      const adminEl = document.getElementById('view-admin');
+      const btnSite = document.getElementById('btn-view-site');
+      const btnAdmin = document.getElementById('btn-view-admin');
+
+      if (view === 'admin') {
+        siteEl.classList.add('hidden');
+        adminEl.classList.remove('hidden');
+        btnAdmin.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-rg-green text-white shadow';
+        btnSite.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+      } else {
+        adminEl.classList.add('hidden');
+        siteEl.classList.remove('hidden');
+        btnSite.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-rg-green text-white shadow';
+        btnAdmin.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAdminTab(tab) {
+      ['orcamento', 'os', 'estoque'].forEach(t => {
+        const panel = document.getElementById('admin-tab-' + t);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white transition flex items-center gap-1.5';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        }
+      });
+    }
+
+    // =========================================================================
+    // FUNÇÕES DO SITE (VITRINE DE PEÇAS, RASTREIO DE OS E AGENDAMENTO)
+    // =========================================================================
+    function renderSitePartsShowcase() {
+      const container = document.getElementById('site-parts-showcase');
+      if (!container) return;
+      container.innerHTML = stock.slice(0, 8).map(item => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${item.category}</span>
+              <span class="text-[11px] font-bold ${item.qty > 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                ${item.qty > 0 ? '● Em estoque' : 'Sob encomenda'}
+              </span>
+            </div>
+            <h4 class="font-bold text-white text-sm">${item.name}</h4>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+            <span class="font-display font-bold text-lg text-emerald-400">${formatBRL(item.price)}</span>
+            <a href="https://wa.me/5511954766179?text=${encodeURIComponent(`Olá RG Motopeças! Vi no site a peça *${item.name}* (${formatBRL(item.price)}) e gostaria de reservar/instalar na minha moto.`)}"
+               target="_blank"
+               class="text-xs font-bold bg-slate-800 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">
+              Pedir no Zap
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function fillDemoTrack(query) {
+      document.getElementById('input-track-os').value = query;
+      trackOrderFromSite();
+    }
+
+    function trackOrderFromSite() {
+      const q = document.getElementById('input-track-os').value.trim().toUpperCase();
+      const box = document.getElementById('track-os-result');
+      if (!q) return;
+
+      const found = orders.find(o => o.plate.toUpperCase() === q || o.id.toUpperCase() === q);
+      box.classList.remove('hidden');
+
+      if (!found) {
+        box.innerHTML = `
+          <div class="p-3 rounded-lg bg-rose-950/50 border border-rose-500/30 text-xs text-rose-200">
+            Nenhuma Ordem de Serviço encontrada para <strong>${q}</strong>. Tente digitar <strong>BRA2E19</strong> ou <strong>OS-102</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      const statusColors = {
+        'Pronta para Retirada': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        'Em Manutenção na Bancada': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        'Aguardando Aprovação': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        'Agendado pelo Site': 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+      };
+      const badgeClass = statusColors[found.status] || 'bg-slate-800 text-slate-300';
+
+      box.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white">${found.id} • ${found.bike} (${found.plate})</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${found.status}</span>
+          </div>
+          <p class="text-slate-300"><strong>Serviço:</strong> ${found.service}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-slate-400">
+            <span>Atualizado: ${found.updatedAt}</span>
+            <span class="font-bold text-emerald-400">Total: ${formatBRL(found.total)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectServiceToBook(serviceName) {
+      const sel = document.getElementById('book-service');
+      if (sel) sel.value = serviceName;
+      document.getElementById('agendar').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('book-name').focus();
+    }
+
+    function submitSiteBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('book-name').value.trim();
+      const phone = document.getElementById('book-phone').value.trim();
+      const bike = document.getElementById('book-bike').value.trim();
+      const plate = (document.getElementById('book-plate').value.trim() || 'S/PLACA').toUpperCase();
+      const service = document.getElementById('book-service').value;
+      const date = document.getElementById('book-date').value.trim();
+      const notes = document.getElementById('book-notes').value.trim();
+
+      const newOrder = {
+        id: 'OS-' + (100 + orders.length + 1),
+        client: name,
+        phone: phone.replace(/\D/g, ''),
+        bike: bike,
+        plate: plate,
+        service: `${service}${notes ? ' (' + notes + ')' : ''}`,
+        total: 0,
+        status: 'Agendado pelo Site',
+        updatedAt: date
+      };
+
+      orders.unshift(newOrder);
+      saveState();
+      renderAdminOrders();
+
+      const msg = `*NOVO AGENDAMENTO PELO SITE — RG MOTOPEÇAS* 🏍️🔧\n\n` +
+        `👤 *Cliente:* ${name}\n` +
+        `📱 *WhatsApp:* ${phone}\n` +
+        `🏍️ *Moto:* ${bike} (${plate})\n` +
+        `🛠️ *Serviço:* ${service}\n` +
+        `📅 *Preferência:* ${date}\n` +
+        (notes ? `📝 *Obs:* ${notes}\n` : '') +
+        `\n_Código gerado no sistema: ${newOrder.id}_`;
+
+      showToast('Agendamento salvo no painel da oficina! Abrindo WhatsApp...');
+      window.open(`https://wa.me/5511954766179?text=${encodeURIComponent(msg)}`, '_blank');
+      e.target.reset();
+    }
+
+    // =========================================================================
+    // GERADOR DE ORÇAMENTO PARA WHATSAPP E PDF
+    // =========================================================================
+    function populateQuoteSelect() {
+      const sel = document.getElementById('q-stock-select');
+      if (!sel) return;
+
+      const stockOptions = stock.map((s, idx) =>
+        `<option value="STOCK_${idx}">[PEÇA] ${s.name} — ${formatBRL(s.price)} (${s.qty} em estoque)</option>`
+      ).join('');
+
+      const serviceOptions = DEFAULT_SERVICES.map((srv, idx) =>
+        `<option value="SRV_${idx}">[MÃO DE OBRA] ${srv.name} — ${formatBRL(srv.price)}</option>`
+      ).join('');
+
+      sel.innerHTML = `<optgroup label="Peças do Estoque">${stockOptions}</optgroup><optgroup label="Mão de Obra / Serviços">${serviceOptions}</optgroup>`;
+    }
+
+    function addSelectedStockToQuote() {
+      const val = document.getElementById('q-stock-select').value;
+      if (!val) return;
+
+      if (val.startsWith('STOCK_')) {
+        const idx = parseInt(val.replace('STOCK_', ''), 10);
+        const item = stock[idx];
+        if (item) {
+          currentQuoteItems.push({ name: item.name, qty: 1, price: item.price });
+        }
+      } else if (val.startsWith('SRV_')) {
+        const idx = parseInt(val.replace('SRV_', ''), 10);
+        const srv = DEFAULT_SERVICES[idx];
+        if (srv) {
+          currentQuoteItems.push({ name: srv.name, qty: 1, price: srv.price });
+        }
+      }
+      renderQuoteItems();
+      updateQuotePreview();
+    }
+
+    function addCustomItemToQuote() {
+      const name = document.getElementById('q-custom-name').value.trim();
+      const qty = parseInt(document.getElementById('q-custom-qty').value, 10) || 1;
+      const price = parseFloat(document.getElementById('q-custom-price').value) || 0;
+      if (!name || price <= 0) {
+        showToast('Preencha o nome e o valor do item avulso!');
+        return;
+      }
+      currentQuoteItems.push({ name, qty, price });
+      document.getElementById('q-custom-name').value = '';
+      document.getElementById('q-custom-price').value = '';
+      renderQuoteItems();
+      updateQuotePreview();
+    }
+
+    function removeQuoteItem(index) {
+      currentQuoteItems.splice(index, 1);
+      renderQuoteItems();
+      updateQuotePreview();
+    }
+
+    function clearQuoteItems() {
+      currentQuoteItems = [];
+      renderQuoteItems();
+      updateQuotePreview();
+    }
+
+    function renderQuoteItems() {
+      const container = document.getElementById('q-items-list');
+      if (!container) return;
+      if (currentQuoteItems.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 italic py-2">Nenhum item adicionado. Selecione acima para incluir peças ou serviços.</p>`;
+        return;
+      }
+
+      container.innerHTML = currentQuoteItems.map((item, idx) => `
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs">
+          <div class="flex-1 pr-2">
+            <span class="font-semibold text-white">${item.qty}x ${item.name}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-emerald-400">${formatBRL(item.qty * item.price)}</span>
+            <button onclick="removeQuoteItem(${idx})" class="text-slate-500 hover:text-rose-400 font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildWhatsAppQuoteText() {
+      const client = document.getElementById('q-client').value.trim() || 'Cliente';
+      const bike = document.getElementById('q-bike').value.trim() || 'Moto';
+      const plate = document.getElementById('q-plate').value.trim().toUpperCase() || '-';
+      const km = document.getElementById('q-km').value.trim() || '-';
+      const discount = parseFloat(document.getElementById('q-discount').value) || 0;
+      const payment = document.getElementById('q-payment').value;
+      const deadline = document.getElementById('q-deadline').value.trim();
+      const notes = document.getElementById('q-notes').value.trim();
+
+      const subtotal = currentQuoteItems.reduce((acc, i) => acc + (i.qty * i.price), 0);
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      let itemsText = currentQuoteItems.map(i =>
+        `▪ ${i.qty}x ${i.name}: *${formatBRL(i.qty * i.price)}*`
+      ).join('\n');
+
+      if (!itemsText) itemsText = '▪ (Nenhum item selecionado)';
+
+      return `🏍️ *RG MOTOPEÇAS — ORÇAMENTO DETALHADO*\n` +
+        `📍 _Av. Flora, 1825 - Jaguaribe, Osasco_\n` +
+        `──────────────────────\n` +
+        `👤 *Cliente:* ${client}\n` +
+        `🏍️ *Moto:* ${bike} | *Placa:* ${plate} (${km})\n` +
+        `──────────────────────\n` +
+        `🔧 *PEÇAS E SERVIÇOS:*\n${itemsText}\n` +
+        `──────────────────────\n` +
+        `💲 Subtotal: ${formatBRL(subtotal)}\n` +
+        (discount > 0 ? `🎁 Desconto Especial: - ${formatBRL(discount)}\n` : '') +
+        `✅ *VALOR TOTAL: ${formatBRL(finalTotal)}*\n\n` +
+        (notes ? `📋 *Diagnóstico Técnico:*\n_${notes}_\n\n` : '') +
+        `💳 *Pagamento:* ${payment}\n` +
+        `⏰ *Previsão de Entrega:* ${deadline}\n\n` +
+        `Podemos aprovar o serviço na sua moto? Responda *SIM* para iniciarmos! 🤝`;
+    }
+
+    function updateQuotePreview() {
+      const box = document.getElementById('whatsapp-preview-box');
+      if (box) {
+        box.textContent = buildWhatsAppQuoteText();
+      }
+    }
+
+    function sendQuoteViaWhatsApp() {
+      const rawPhone = document.getElementById('q-phone').value.replace(/\D/g, '') || '11954766179';
+      const fullPhone = rawPhone.startsWith('55') ? rawPhone : '55' + rawPhone;
+      const text = buildWhatsAppQuoteText();
+      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function copyQuoteText() {
+      const text = buildWhatsAppQuoteText();
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Orçamento copiado! Só colar no WhatsApp do cliente.');
+      });
+    }
+
+    function printQuotePdf() {
+      const client = document.getElementById('q-client').value.trim();
+      const bike = document.getElementById('q-bike').value.trim();
+      const plate = document.getElementById('q-plate').value.trim().toUpperCase();
+      const km = document.getElementById('q-km').value.trim();
+      const discount = parseFloat(document.getElementById('q-discount').value) || 0;
+      const payment = document.getElementById('q-payment').value;
+      const deadline = document.getElementById('q-deadline').value.trim();
+      const notes = document.getElementById('q-notes').value.trim();
+
+      const subtotal = currentQuoteItems.reduce((acc, i) => acc + (i.qty * i.price), 0);
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      document.getElementById('print-date').textContent = 'Data: ' + new Date().toLocaleDateString('pt-BR');
+
+      const rowsHtml = currentQuoteItems.map(i => `
+        <tr>
+          <td style="padding: 6px; border-bottom: 1px solid #ddd;">${i.name}</td>
+          <td style="padding: 6px; border-bottom: 1px solid #ddd; text-align: center;">${i.qty}</td>
+          <td style="padding: 6px; border-bottom: 1px solid #ddd; text-align: right;">${formatBRL(i.price)}</td>
+          <td style="padding: 6px; border-bottom: 1px solid #ddd; text-align: right; font-weight: bold;">${formatBRL(i.qty * i.price)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('print-body').innerHTML = `
+        <div style="background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 16px;">
+          <strong>Cliente:</strong> ${client} &nbsp;|&nbsp;
+          <strong>Moto:</strong> ${bike} &nbsp;|&nbsp;
+          <strong>Placa:</strong> ${plate} &nbsp;|&nbsp;
+          <strong>KM:</strong> ${km}
+        </div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+          <thead>
+            <tr style="background: #e2e8f0; text-align: left;">
+              <th style="padding: 6px;">Descrição da Peça / Serviço</th>
+              <th style="padding: 6px; text-align: center;">Qtd</th>
+              <th style="padding: 6px; text-align: right;">Unitário</th>
+              <th style="padding: 6px; text-align: right;">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="text-align: right; font-size: 14px; margin-bottom: 16px;">
+          <div>Subtotal: ${formatBRL(subtotal)}</div>
+          ${discount > 0 ? `<div>Desconto: - ${formatBRL(discount)}</div>` : ''}
+          <div style="font-size: 18px; font-weight: 800; color: #006837; margin-top: 4px;">TOTAL A PAGAR: ${formatBRL(finalTotal)}</div>
+        </div>
+        <p><strong>Diagnóstico / Observações Técnicas:</strong><br/>${notes || '-'}</p>
+        <p><strong>Forma de Pagamento:</strong> ${payment} &nbsp;|&nbsp; <strong>Previsão de Entrega:</strong> ${deadline}</p>
+        <div style="margin-top: 40px; display: flex; justify-content: space-between; text-align: center;">
+          <div style="width: 45%; border-top: 1px solid #333; padding-top: 6px;">Assinatura RG Motopeças</div>
+          <div style="width: 45%; border-top: 1px solid #333; padding-top: 6px;">Autorização do Cliente (${client})</div>
+        </div>
+      `;
+
+      window.print();
+    }
+
+    function saveQuoteAsOrder() {
+      const client = document.getElementById('q-client').value.trim() || 'Cliente';
+      const phone = document.getElementById('q-phone').value.replace(/\D/g, '') || '11954766179';
+      const bike = document.getElementById('q-bike').value.trim() || 'Moto';
+      const plate = (document.getElementById('q-plate').value.trim() || 'S/PLACA').toUpperCase();
+      const discount = parseFloat(document.getElementById('q-discount').value) || 0;
+      const subtotal = currentQuoteItems.reduce((acc, i) => acc + (i.qty * i.price), 0);
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      const summary = currentQuoteItems.map(i => `${i.qty}x ${i.name}`).join(', ') || 'Serviço Geral';
+
+      const newOs = {
+        id: 'OS-' + (100 + orders.length + 1),
+        client,
+        phone,
+        bike,
+        plate,
+        service: summary,
+        total: finalTotal,
+        status: 'Em Manutenção na Bancada',
+        updatedAt: 'Agora mesmo'
+      };
+
+      orders.unshift(newOs);
+      saveState();
+      renderAdminOrders();
+      showToast(`Ordem de Serviço ${newOs.id} salva no painel da oficina!`);
+      switchAdminTab('os');
+    }
+
+    function loadSampleQuote() {
+      document.getElementById('q-client').value = 'João Henrique (Motoboy)';
+      document.getElementById('q-phone').value = '11954766179';
+      document.getElementById('q-bike').value = 'Honda Bros 160 ESDD';
+      document.getElementById('q-plate').value = 'OSA8J22';
+      document.getElementById('q-km').value = '48.900 km';
+      document.getElementById('q-discount').value = '20';
+      document.getElementById('q-notes').value = 'Troca de kit relação completo + regulagem de embreagem, lubrificação e revisão de freios.';
+      currentQuoteItems = [
+        { name: 'Kit Relação Aço 1045 (Coroa, Corrente e Pinhão)', qty: 1, price: 165.00 },
+        { name: 'Óleo Mobil Super Moto 10W-30 Semissintético (1L)', qty: 1, price: 42.00 },
+        { name: 'Mão de Obra — Troca de Kit Relação + Ajuste', qty: 1, price: 45.00 }
+      ];
+      renderQuoteItems();
+      updateQuotePreview();
+      showToast('Exemplo carregado no gerador de orçamento!');
+    }
+
+    // =========================================================================
+    // ORDENS DE SERVIÇO (OS) E AVISO AUTOMÁTICO DE MOTO PRONTA
+    // =========================================================================
+    function renderAdminOrders() {
+      const container = document.getElementById('admin-os-list');
+      if (!container) return;
+
+      const statusOptions = [
+        'Agendado pelo Site',
+        'Aguardando Aprovação',
+        'Em Manutenção na Bancada',
+        'Pronta para Retirada',
+        'Finalizado / Entregue'
+      ];
+
+      container.innerHTML = orders.map((o, idx) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 font-display font-bold text-xs border border-emerald-500/30">
+                ${o.id} • Placa: ${o.plate}
+              </span>
+              <span class="text-xs text-slate-400">${o.updatedAt}</span>
+            </div>
+            <h4 class="font-bold text-white text-base">${o.bike} — <span class="text-slate-300 font-medium">${o.client}</span></h4>
+            <p class="text-xs text-slate-400 mt-1">${o.service}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400">Valor da OS:</span>
+              <span class="font-display font-bold text-base text-emerald-400">${formatBRL(o.total)}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="changeOrderStatus(${idx}, this.value)"
+                      class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold">
+                ${statusOptions.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+
+              <button onclick="notifyClientReady(${idx})"
+                      class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center gap-1">
+                <span>📲</span> Avisar no Zap
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeOrderStatus(idx, newStatus) {
+      orders[idx].status = newStatus;
+      orders[idx].updatedAt = 'Agora mesmo';
+      saveState();
+      renderAdminOrders();
+      showToast(`Status da ${orders[idx].id} atualizado para: ${newStatus}`);
+    }
+
+    function notifyClientReady(idx) {
+      const o = orders[idx];
+      const rawPhone = (o.phone || '11954766179').replace(/\D/g, '');
+      const fullPhone = rawPhone.startsWith('55') ? rawPhone : '55' + rawPhone;
+      const msg = `Olá *${o.client}*! Tudo bem? Aqui é da *RG Motopeças* (Av. Flora, 1825) 🏍️🔧\n\n` +
+        `Passando para avisar que o status da sua *${o.bike} (${o.plate})* — *${o.id}* foi atualizado para:\n` +
+        `✅ *${o.status.toUpperCase()}*\n\n` +
+        `🔧 *Serviço:* ${o.service}\n` +
+        (o.total > 0 ? `💲 *Valor Total:* ${formatBRL(o.total)}\n\n` : '\n') +
+        `Qualquer dúvida estamos à disposição aqui no WhatsApp!`;
+      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // =========================================================================
+    // CONTROLE DE ESTOQUE DE MOTOPEÇAS
+    // =========================================================================
+    function renderStockTable() {
+      const tbody = document.getElementById('stock-table-body');
+      const search = (document.getElementById('stock-search')?.value || '').toLowerCase();
+      if (!tbody) return;
+
+      const filtered = stock.filter(item =>
+        item.name.toLowerCase().includes(search) || item.category.toLowerCase().includes(search)
+      );
+
+      tbody.innerHTML = filtered.map(item => {
+        const realIdx = stock.findIndex(s => s.id === item.id);
+        const isLow = item.qty <= item.minQty;
+        return `
+          <tr class="hover:bg-slate-950/60 transition">
+            <td class="py-3 px-3 font-semibold text-white">${item.name}</td>
+            <td class="py-3 px-3 text-slate-400 text-xs">${item.category}</td>
+            <td class="py-3 px-3 text-center font-bold ${isLow ? 'text-amber-400' : 'text-white'}">${item.qty} un</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-400">${formatBRL(item.price)}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isLow ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400'}">
+                ${isLow ? '⚠️ Repor Estoque' : '● Estoque OK'}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="adjustStock(${realIdx}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-600 text-white font-bold text-xs transition">-</button>
+                <button onclick="adjustStock(${realIdx}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold text-xs transition">+</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adjustStock(idx, delta) {
+      if (!stock[idx]) return;
+      stock[idx].qty = Math.max(0, stock[idx].qty + delta);
+      saveState();
+      renderStockTable();
+      renderSitePartsShowcase();
+      populateQuoteSelect();
+    }
+
+    function addNewStockItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-part-name').value.trim();
+      const category = document.getElementById('new-part-cat').value.trim();
+      const qty = parseInt(document.getElementById('new-part-qty').value, 10) || 0;
+      const price = parseFloat(document.getElementById('new-part-price').value) || 0;
+
+      stock.unshift({
+        id: 'P' + (Date.now()),
+        name,
+        category,
+        qty,
+        minQty: 2,
+        price
+      });
+
+      saveState();
+      renderStockTable();
+      renderSitePartsShowcase();
+      populateQuoteSelect();
+      e.target.reset();
+      showToast(`Peça "${name}" adicionada ao estoque e à vitrine do site!`);
+    }
+
+    function updateKPIs() {
+      const activeCount = orders.filter(o => o.status !== 'Finalizado / Entregue').length;
+      const totalRevenue = orders.reduce((acc, o) => acc + (o.total || 0), 0);
+      const lowStockCount = stock.filter(s => s.qty <= s.minQty).length;
+
+      document.getElementById('badge-pending-count').textContent = activeCount;
+      document.getElementById('kpi-active-os').textContent = `${activeCount} motos`;
+      document.getElementById('kpi-revenue').textContent = formatBRL(totalRevenue);
+      document.getElementById('kpi-stock-total').textContent = `${stock.length} peças`;
+      document.getElementById('kpi-stock-low').textContent = `${lowStockCount} itens`;
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('rg_stock');
+      localStorage.removeItem('rg_orders');
+      stock = JSON.parse(JSON.stringify(DEFAULT_STOCK));
+      orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+      renderSitePartsShowcase();
+      populateQuoteSelect();
+      renderQuoteItems();
+      updateQuotePreview();
+      renderAdminOrders();
+      renderStockTable();
+      updateKPIs();
+      showToast('Dados da demonstração restaurados com sucesso!');
+    }
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSitePartsShowcase();
+      populateQuoteSelect();
+      renderQuoteItems();
+      updateQuotePreview();
+      renderAdminOrders();
+      renderStockTable();
+      updateKPIs();
+    });
+  </script>
+</body>
+</html>
